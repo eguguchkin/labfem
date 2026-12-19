@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_DIR="$SCRIPT_DIR/v5/site"
+SRC_DIR="$SCRIPT_DIR/v7/site"
 DIST_DIR="$SCRIPT_DIR/dist"
 
 echo "🏗️  Начало сборки..."
@@ -27,6 +27,7 @@ trap "rm -f $MAPPING_FILE $IMG_MAPPING_FILE" EXIT
 IMG_DIR="assets/img"
 CSS_DIR="assets/css"
 JS_DIR="assets/js"
+FONTS_DIR="assets/fonts"
 
 # ---------- 1) Картинки (первыми!) — включая вложенные директории ----------
 # find обходит paint/, orn/, icon/, logo/, tex/, meta/ и любую глубину.
@@ -89,6 +90,13 @@ while IFS= read -r -d '' f; do
     echo "$src_rel:$dst_rel" >> "$MAPPING_FILE"
     echo "✓ $src_rel → $dst_rel"
 done < <(find "$SRC_DIR/$JS_DIR" -maxdepth 1 -type f -name '*.js' -print0 | sort -z)
+
+# ---------- 3.5) Шрифты (копируются как есть, без хеширования) ----------
+if [ -d "$SRC_DIR/$FONTS_DIR" ]; then
+  mkdir -p "$DIST_DIR/$FONTS_DIR"
+  cp "$SRC_DIR/$FONTS_DIR"/* "$DIST_DIR/$FONTS_DIR/"
+  echo "✓ Шрифты: $(ls "$DIST_DIR/$FONTS_DIR" | wc -l) файлов"
+fi
 
 # ---------- 4) HTML + замена ссылок ----------
 while IFS= read -r -d '' html; do
